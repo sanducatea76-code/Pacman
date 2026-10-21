@@ -1,36 +1,25 @@
-#pragma once
+#ifndef ENGINE_HPP
+#define ENGINE_HPP
 
-#include <vector>
-#include <string>
-#include <cmath>
-#include "GameState.hpp"
+#include "Map.hpp"
 #include "Pacman.hpp"
 #include "Ghost.hpp"
+#include <vector>
+#include <memory>
 
 class Engine {
+private:
+    Map map;
+    Pacman pacman;
+    std::vector<std::unique_ptr<Ghost>> ghosts;
+    bool isRunning;
+
 public:
     Engine();
-
-    void init();  
-
-    void setDirection(Direction dir);
-
+    void init();
     void update();
-
-    GameState getState() const;
-    const Pacman& getPacman() const;
-    const std::vector<Ghost>& getGhosts() const;
-    const std::vector<std::string>& getMap() const;
-
-private:
-    Pacman pacman;
-    std::vector<Ghost> ghosts;
-    std::vector<std::string> map;
-    GameState currentState{ GameState::MENU };
-    int remainingDots{ 0 };
-    int frameCounter{ 0 }; 
-
-    void countTotalDots();
-
-    void updateGhostPosition(Ghost& ghost);
+    void render();
+    bool running() const { return isRunning; }
 };
+
+#endif // ENGINE_HPP
