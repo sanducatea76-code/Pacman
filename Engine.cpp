@@ -1,22 +1,25 @@
 #include "Engine.hpp"
+#include "Renderer.hpp"
+#include "Listener.hpp"
 
-Engine::Engine() : currentState(GameState::MENU), remainingDots(0), frameCounter(0) {}
+Engine::Engine(): currentState (GameState::MENU) {}
 
 void Engine::init() {
-    map = {
-        "####################",
-        "#C........#........#",
-        "#.##.###.###.###..##",
-        "#..................#",
-        "#.##.#.#####.#.##..#",
-        "#....#...#...#.....#",
-        "####.###.#.###.#####",
-        "#..................#",
-        "#G.......#.........#",
-        "####################"
-    };
-    countTotalDots();
+    map.loadDefaultMap();
     currentState = GameState::PLAYING;
+}
+
+void Engine::run() {
+    Renderer renderer;
+    Listener listener;
+
+    while (this->getState() == GameState::PLAYING) {
+        Direction  direction = listener.handleInput();
+        setDirection(direction);
+
+        update();
+        renderer.render(*this);
+    }
 }
 
 void Engine::setDirection(Direction dir) {
@@ -25,23 +28,7 @@ void Engine::setDirection(Direction dir) {
 
 void Engine::update() {
     // Aici vei adăuga logica de mișcare a lui Pacman și a Ghost-urilor
-    frameCounter++;
+    // frameCounter++;
 }
 
 GameState Engine::getState() const { return currentState; }
-const Pacman& Engine::getPacman() const { return pacman; }
-const std::vector<Ghost>& Engine::getGhosts() const { return ghosts; }
-const std::vector<std::string>& Engine::getMap() const { return map; }
-
-void Engine::countTotalDots() {
-    remainingDots = 0;
-    for (const auto& row : map) {
-        for (char c : row) {
-            if (c == '.') remainingDots++;
-        }
-    }
-}
-
-void Engine::updateGhostPosition(Ghost& ghost) {
-    // Logică AI pentru fantomă
-}

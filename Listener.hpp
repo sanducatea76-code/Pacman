@@ -1,9 +1,9 @@
 #pragma once
 
 #include <conio.h>
-#include "Engine.hpp"
+#include "Direction.hpp"
 
 class Listener {
 public:
-    void handleInput(Engine& engine);
+    Direction handleInput() const;
 };

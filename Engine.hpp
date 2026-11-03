@@ -3,23 +3,25 @@
 
 #include "Map.hpp"
 #include "Pacman.hpp"
+#include "GameState.hpp"
 #include "Ghost.hpp"
-#include <vector>
-#include <memory>
 
 class Engine {
 private:
     Map map;
     Pacman pacman;
-    std::vector<std::unique_ptr<Ghost>> ghosts;
-    bool isRunning;
+    Ghost* ghosts[3];
+    GameState currentState;
 
 public:
     Engine();
     void init();
     void update();
     void render();
-    bool running() const { return isRunning; }
+    void run();
+
+    void setDirection(Direction dir);
+    GameState getState() const;
 };
 
 #endif // ENGINE_HPP
