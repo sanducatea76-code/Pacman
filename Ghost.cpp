@@ -5,24 +5,20 @@
 
 // ========== CLASA DE BAZĂ GHOST ==========
 
-// Constructor implicit
 Ghost::Ghost()
     : position(0, 0), currentDirection(Direction::NONE), name("Unknown") {
 }
 
-// Constructor cu parametri
 Ghost::Ghost(Position startPos, std::string ghostName)
     : position(startPos), currentDirection(Direction::UP), name(ghostName) {
 }
 
-// Constructor de copiere
 Ghost::Ghost(const Ghost& other)
     : position(other.position),
     currentDirection(other.currentDirection),
     name(other.name) {
 }
 
-// Operator de atribuire
 Ghost& Ghost::operator=(const Ghost& other) {
     if (this != &other) {
         position = other.position;
@@ -32,7 +28,6 @@ Ghost& Ghost::operator=(const Ghost& other) {
     return *this;
 }
 
-// Operatori de comparare
 bool Ghost::operator==(const Ghost& other) const {
     return position == other.position &&
         currentDirection == other.currentDirection &&
@@ -43,7 +38,6 @@ bool Ghost::operator!=(const Ghost& other) const {
     return !(*this == other);
 }
 
-// Operatori de intrare/ieșire
 std::istream& operator>>(std::istream& in, Ghost& ghost) {
     in >> ghost.position >> ghost.name;
     int dir;
@@ -53,8 +47,8 @@ std::istream& operator>>(std::istream& in, Ghost& ghost) {
 }
 
 std::ostream& operator<<(std::ostream& out, const Ghost& ghost) {
-    out << "Fantoma[" << ghost.getName()
-        << " la " << ghost.getPosition() << "]";
+    out << "Fantoma[" << ghost.name
+        << " la " << ghost.position << "]";
     return out;
 }
 
@@ -80,18 +74,18 @@ void BlinkyGhost::updateNextMove(const Position& pacmanPos, Direction pacmanDir,
     int minDistance = 9999;
 
     Position candidates[] = {
-        {position.x, position.y - 1}, // UP
-        {position.x, position.y + 1}, // DOWN
-        {position.x - 1, position.y}, // LEFT
-        {position.x + 1, position.y}  // RIGHT
+        {position.x, position.y - 1},
+        {position.x, position.y + 1},
+        {position.x - 1, position.y},
+        {position.x + 1, position.y}
     };
 
-    for (const auto& next : candidates) {
-        if (!map.isWall(next)) {
-            int dist = abs(next.x - pacmanPos.x) + abs(next.y - pacmanPos.y);
+    for (int i = 0; i < 4; i++) {
+        if (!map.isWall(candidates[i])) {
+            int dist = abs(candidates[i].x - pacmanPos.x) + abs(candidates[i].y - pacmanPos.y);
             if (dist < minDistance) {
                 minDistance = dist;
-                bestPos = next;
+                bestPos = candidates[i];
             }
         }
     }
@@ -118,7 +112,6 @@ PinkyGhost& PinkyGhost::operator=(const PinkyGhost& other) {
 void PinkyGhost::updateNextMove(const Position& pacmanPos, Direction pacmanDir, const Map& map) {
     Position target = pacmanPos;
 
-    // Anticipăm poziția lui Pacman (2 pătrățele în față)
     if (pacmanDir == Direction::UP) target.y -= 2;
     else if (pacmanDir == Direction::DOWN) target.y += 2;
     else if (pacmanDir == Direction::LEFT) target.x -= 2;
@@ -134,12 +127,12 @@ void PinkyGhost::updateNextMove(const Position& pacmanPos, Direction pacmanDir, 
         {position.x + 1, position.y}
     };
 
-    for (const auto& next : candidates) {
-        if (!map.isWall(next)) {
-            int dist = abs(next.x - target.x) + abs(next.y - target.y);
+    for (int i = 0; i < 4; i++) {
+        if (!map.isWall(candidates[i])) {
+            int dist = abs(candidates[i].x - target.x) + abs(candidates[i].y - target.y);
             if (dist < minDistance) {
                 minDistance = dist;
-                bestPos = next;
+                bestPos = candidates[i];
             }
         }
     }
@@ -164,7 +157,6 @@ ClydeGhost& ClydeGhost::operator=(const ClydeGhost& other) {
 }
 
 void ClydeGhost::updateNextMove(const Position& pacmanPos, Direction pacmanDir, const Map& map) {
-    // Mișcare aleatorie simplă
     srand(time(nullptr));
 
     Position candidates[] = {
@@ -174,7 +166,6 @@ void ClydeGhost::updateNextMove(const Position& pacmanPos, Direction pacmanDir, 
         {position.x + 1, position.y}
     };
 
-    // Căutăm mutări valide
     Position validMoves[4];
     int count = 0;
 
@@ -184,7 +175,6 @@ void ClydeGhost::updateNextMove(const Position& pacmanPos, Direction pacmanDir, 
         }
     }
 
-    // Alegem o mutare aleatorie din cele valide
     if (count > 0) {
         int idx = rand() % count;
         position = validMoves[idx];

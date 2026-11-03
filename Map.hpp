@@ -39,19 +39,11 @@ private:
     std::string grid[MAX_MAP_HEIGHT];
 
 public:
-    // Constructor implicit
     Map();
-
-    // Constructor de copiere
     Map(const Map& other);
-
-    // Operator de atribuire
     Map& operator=(const Map& other);
-
-    // Operatori de comparare
     bool operator==(const Map& other) const;
     bool operator!=(const Map& other) const;
-
     ~Map() = default;
 
     void loadDefaultMap();
@@ -63,10 +55,10 @@ public:
     int getHeight() const { return height; }
     char GetSymbol(const Position& pos) const;
     bool IsLegalPosition(const Position& pos) const;
-};
 
-// Operatori de intrare/ieșire
-std::istream& operator>>(std::istream& in, Map& map);
-std::ostream& operator<<(std::ostream& out, const Map& map);
+    // ✅ Friend declarations ÎN INTERIORUL clasei, înainte de };
+    friend std::istream& operator>>(std::istream& in, Map& map);
+    friend std::ostream& operator<<(std::ostream& out, const Map& map);
+};
 
 #endif

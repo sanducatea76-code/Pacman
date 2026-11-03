@@ -1,19 +1,16 @@
 #include "Map.hpp"
 #include <cstring>
 
-// Constructor implicit
 Map::Map() : width(MAX_MAP_WIDTH), height(MAX_MAP_HEIGHT) {
     loadDefaultMap();
 }
 
-// Constructor de copiere
 Map::Map(const Map& other) : width(other.width), height(other.height) {
     for (int i = 0; i < MAX_MAP_HEIGHT; ++i) {
         grid[i] = other.grid[i];
     }
 }
 
-// Operator de atribuire
 Map& Map::operator=(const Map& other) {
     if (this != &other) {
         width = other.width;
@@ -25,7 +22,6 @@ Map& Map::operator=(const Map& other) {
     return *this;
 }
 
-// Operatori de comparare
 bool Map::operator==(const Map& other) const {
     if (width != other.width || height != other.height) {
         return false;
@@ -42,7 +38,6 @@ bool Map::operator!=(const Map& other) const {
     return !(*this == other);
 }
 
-// Operatori de intrare/ieșire
 std::istream& operator>>(std::istream& in, Map& map) {
     in >> map.width >> map.height;
     for (int i = 0; i < map.height && i < MAX_MAP_HEIGHT; ++i) {

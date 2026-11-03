@@ -15,6 +15,11 @@ private:
 
 public:
     Engine();
+    Engine(const Engine& other);
+    Engine& operator=(const Engine& other);
+    bool operator==(const Engine& other) const;
+    bool operator!=(const Engine& other) const;
+
     void init();
     void update();
     void render();
@@ -22,6 +27,9 @@ public:
 
     void setDirection(Direction dir);
     GameState getState() const;
+
+    const Map& getMap() const { return map; }
+    const Pacman& getPacman() const { return pacman; }
 };
 
-#endif // ENGINE_HPP
+#endif
