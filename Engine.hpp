@@ -5,20 +5,22 @@
 #include "Pacman.hpp"
 #include "GameState.hpp"
 #include "Ghost.hpp"
+#include <memory>
+#include <vector>
 
 class Engine {
 private:
     Map map;
     Pacman pacman;
-    Ghost* ghosts[3];
+    std::vector<std::unique_ptr<Ghost>> ghosts;  // Smart pointers în loc de array de pointeri
     GameState currentState;
 
 public:
     Engine();
-    Engine(const Engine& other);
-    Engine& operator=(const Engine& other);
-    bool operator==(const Engine& other) const;
-    bool operator!=(const Engine& other) const;
+    Engine(const Engine& other) = delete;  // Dezactivăm copierea pentru smart pointers
+    Engine& operator=(const Engine& other) = delete;
+
+    ~Engine() = default;
 
     void init();
     void update();
@@ -30,6 +32,7 @@ public:
 
     const Map& getMap() const { return map; }
     const Pacman& getPacman() const { return pacman; }
+    const std::vector<std::unique_ptr<Ghost>>& getGhosts() const { return ghosts; }
 };
 
 #endif

@@ -1,7 +1,7 @@
 #include "Ghost.hpp"
 #include <cmath>
-#include <cstdlib>
-#include <ctime>
+#include <algorithm>
+#include <vector>
 
 // ========== CLASA DE BAZĂ GHOST ==========
 
@@ -19,11 +19,26 @@ Ghost::Ghost(const Ghost& other)
     name(other.name) {
 }
 
+Ghost::Ghost(Ghost&& other) noexcept
+    : position(other.position),
+    currentDirection(other.currentDirection),
+    name(std::move(other.name)) {
+}
+
 Ghost& Ghost::operator=(const Ghost& other) {
     if (this != &other) {
         position = other.position;
         currentDirection = other.currentDirection;
         name = other.name;
+    }
+    return *this;
+}
+
+Ghost& Ghost::operator=(Ghost&& other) noexcept {
+    if (this != &other) {
+        position = other.position;
+        currentDirection = other.currentDirection;
+        name = std::move(other.name);
     }
     return *this;
 }
@@ -52,6 +67,11 @@ std::ostream& operator<<(std::ostream& out, const Ghost& ghost) {
     return out;
 }
 
+// Funcție helper pentru calculul distanței
+static int calculateDistance(const Position& a, const Position& b) {
+    return std::abs(a.x - b.x) + std::abs(a.y - b.y);
+}
+
 // ========== BLINKYGHOST ==========
 
 BlinkyGhost::BlinkyGhost() : Ghost() {
@@ -70,26 +90,31 @@ BlinkyGhost& BlinkyGhost::operator=(const BlinkyGhost& other) {
 }
 
 void BlinkyGhost::updateNextMove(const Position& pacmanPos, Direction pacmanDir, const Map& map) {
-    Position bestPos = position;
-    int minDistance = 9999;
-
-    Position candidates[] = {
-        {position.x, position.y - 1},
-        {position.x, position.y + 1},
-        {position.x - 1, position.y},
-        {position.x + 1, position.y}
+    // Folosim vector pentru candidate moves
+    std::vector<Position> candidates = {
+        {position.x, position.y - 1},  // UP
+        {position.x, position.y + 1},  // DOWN
+        {position.x - 1, position.y},  // LEFT
+        {position.x + 1, position.y}   // RIGHT
     };
 
-    for (int i = 0; i < 4; i++) {
-        if (!map.isWall(candidates[i])) {
-            int dist = abs(candidates[i].x - pacmanPos.x) + abs(candidates[i].y - pacmanPos.y);
-            if (dist < minDistance) {
-                minDistance = dist;
-                bestPos = candidates[i];
-            }
-        }
+    // Filtrăm mutările valide (fără pereți)
+    std::vector<Position> validMoves;
+    std::copy_if(candidates.begin(), candidates.end(),
+        std::back_inserter(validMoves),
+        [&map](const Position& pos) {
+            return !map.isWall(pos);
+        });
+
+    if (!validMoves.empty()) {
+        // Găsim mutarea care minimizează distanța față de Pacman
+        auto bestMove = std::min_element(validMoves.begin(), validMoves.end(),
+            [&pacmanPos](const Position& a, const Position& b) {
+                return calculateDistance(a, pacmanPos) < calculateDistance(b, pacmanPos);
+            });
+
+        position = *bestMove;
     }
-    position = bestPos;
 }
 
 // ========== PINKYGHOST ==========
@@ -112,31 +137,37 @@ PinkyGhost& PinkyGhost::operator=(const PinkyGhost& other) {
 void PinkyGhost::updateNextMove(const Position& pacmanPos, Direction pacmanDir, const Map& map) {
     Position target = pacmanPos;
 
-    if (pacmanDir == Direction::UP) target.y -= 2;
-    else if (pacmanDir == Direction::DOWN) target.y += 2;
-    else if (pacmanDir == Direction::LEFT) target.x -= 2;
-    else if (pacmanDir == Direction::RIGHT) target.x += 2;
+    // Anticipăm poziția lui Pacman
+    switch (pacmanDir) {
+    case Direction::UP: target.y -= 2; break;
+    case Direction::DOWN: target.y += 2; break;
+    case Direction::LEFT: target.x -= 2; break;
+    case Direction::RIGHT: target.x += 2; break;
+    default: break;
+    }
 
-    Position bestPos = position;
-    int minDistance = 9999;
-
-    Position candidates[] = {
+    std::vector<Position> candidates = {
         {position.x, position.y - 1},
         {position.x, position.y + 1},
         {position.x - 1, position.y},
         {position.x + 1, position.y}
     };
 
-    for (int i = 0; i < 4; i++) {
-        if (!map.isWall(candidates[i])) {
-            int dist = abs(candidates[i].x - target.x) + abs(candidates[i].y - target.y);
-            if (dist < minDistance) {
-                minDistance = dist;
-                bestPos = candidates[i];
-            }
-        }
+    std::vector<Position> validMoves;
+    std::copy_if(candidates.begin(), candidates.end(),
+        std::back_inserter(validMoves),
+        [&map](const Position& pos) {
+            return !map.isWall(pos);
+        });
+
+    if (!validMoves.empty()) {
+        auto bestMove = std::min_element(validMoves.begin(), validMoves.end(),
+            [&target](const Position& a, const Position& b) {
+                return calculateDistance(a, target) < calculateDistance(b, target);
+            });
+
+        position = *bestMove;
     }
-    position = bestPos;
 }
 
 // ========== CLYDEGHOST ==========
@@ -157,26 +188,23 @@ ClydeGhost& ClydeGhost::operator=(const ClydeGhost& other) {
 }
 
 void ClydeGhost::updateNextMove(const Position& pacmanPos, Direction pacmanDir, const Map& map) {
-    srand(time(nullptr));
-
-    Position candidates[] = {
+    std::vector<Position> candidates = {
         {position.x, position.y - 1},
         {position.x, position.y + 1},
         {position.x - 1, position.y},
         {position.x + 1, position.y}
     };
 
-    Position validMoves[4];
-    int count = 0;
+    std::vector<Position> validMoves;
+    std::copy_if(candidates.begin(), candidates.end(),
+        std::back_inserter(validMoves),
+        [&map](const Position& pos) {
+            return !map.isWall(pos);
+        });
 
-    for (int i = 0; i < 4; i++) {
-        if (!map.isWall(candidates[i])) {
-            validMoves[count++] = candidates[i];
-        }
-    }
-
-    if (count > 0) {
-        int idx = rand() % count;
-        position = validMoves[idx];
+    if (!validMoves.empty()) {
+        // Mișcare aleatorie folosind STL
+        std::random_shuffle(validMoves.begin(), validMoves.end());
+        position = validMoves.front();
     }
 }

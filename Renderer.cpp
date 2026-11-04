@@ -1,18 +1,47 @@
 #include "Renderer.hpp"
+#include <iostream>
+#include <windows.h>
+#include <algorithm>
 
 void Renderer::render(const Engine& engine) const {
     HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
     SetConsoleCursorPosition(hConsole, { 0, 0 });
 
-    //const auto& map = engine.getMap();
-    //for (const auto& row : map) {
-    //    std::cout << row << std::endl;
-    //}
+    const auto& map = engine.getMap();
+    const auto& pacman = engine.getPacman();
+    const auto& ghosts = engine.getGhosts();
 
-    //// Folosim metoda din clasa de bază pentru a demonstra moștenirea
-    //std::string scoreText = "Score: " + std::to_string(engine.getPacman().score) + " | Lives: " + std::to_string(engine.getPacman().lives);
-    //// Const_cast este necesar doar pentru a respecta semnătura exactă char* din cerință
-    //WriteText({ 0, static_cast<int>(map.size()) + 1 }, const_cast<char*>(scoreText.c_str()));
+    // Desenăm harta folosind range-based for loop
+    for (int y = 0; y < map.getHeight(); ++y) {
+        for (int x = 0; x < map.getWidth(); ++x) {
+            Position pos(x, y);
+            char symbol = map.GetSymbol(pos);
+
+            // Verificăm dacă Pacman e aici
+            if (pos == pacman.position) {
+                std::cout << 'C';
+                continue;
+            }
+
+            // Verificăm dacă o fantomă e aici folosind STL algorithms
+            auto ghostIt = std::find_if(ghosts.begin(), ghosts.end(),
+                [&pos](const std::unique_ptr<Ghost>& ghost) {
+                    return ghost->getPosition() == pos;
+                });
+
+            if (ghostIt != ghosts.end()) {
+                std::cout << 'G';
+            }
+            else {
+                std::cout << symbol;
+            }
+        }
+        std::cout << '\n';
+    }
+
+    // Afișăm scorul și viețile
+    std::cout << "Scor: " << pacman.score << " | Vieți: " << pacman.lives << "\n";
+    std::cout << "Puncte rămase: " << map.countPellets() << "\n";
 }
 
 void Renderer::DrawImage(Position topLeft, Position bottomRight, char** image) {

@@ -1,70 +1,43 @@
 #include "Map.hpp"
-#include <cstring>
+#include <algorithm>
+#include <sstream>
 
 Map::Map() : width(MAX_MAP_WIDTH), height(MAX_MAP_HEIGHT) {
     loadDefaultMap();
 }
 
-Map::Map(const Map& other) : width(other.width), height(other.height) {
-    for (int i = 0; i < MAX_MAP_HEIGHT; ++i) {
-        grid[i] = other.grid[i];
-    }
+Map::Map(const Map& other)
+    : width(other.width), height(other.height), grid(other.grid) {
 }
 
 Map& Map::operator=(const Map& other) {
     if (this != &other) {
         width = other.width;
         height = other.height;
-        for (int i = 0; i < MAX_MAP_HEIGHT; ++i) {
-            grid[i] = other.grid[i];
-        }
+        grid = other.grid;  // Copiere automată cu vector
     }
     return *this;
 }
 
 bool Map::operator==(const Map& other) const {
-    if (width != other.width || height != other.height) {
-        return false;
-    }
-    for (int i = 0; i < height; ++i) {
-        if (grid[i] != other.grid[i]) {
-            return false;
-        }
-    }
-    return true;
+    return width == other.width &&
+        height == other.height &&
+        grid == other.grid;  // Comparare automată vector
 }
 
 bool Map::operator!=(const Map& other) const {
     return !(*this == other);
 }
 
-std::istream& operator>>(std::istream& in, Map& map) {
-    in >> map.width >> map.height;
-    for (int i = 0; i < map.height && i < MAX_MAP_HEIGHT; ++i) {
-        in >> map.grid[i];
-    }
-    return in;
-}
-
-std::ostream& operator<<(std::ostream& out, const Map& map) {
-    out << "Harta (" << map.width << "x" << map.height << "):\n";
-    for (int i = 0; i < map.height; ++i) {
-        out << map.grid[i] << "\n";
-    }
-    return out;
-}
-
 void Map::loadDefaultMap() {
-    height = 21;
-    width = grid[0].size();
-    for (int i = 0; i != height; ++i) {
-        grid[i] = harta[i];
-    }
+    grid = harta;  // Copiere vector
+    height = grid.size();
+    width = grid.empty() ? 0 : grid[0].size();
 }
 
 bool Map::isWall(const Position& pos) const {
     if (!IsLegalPosition(pos)) {
-        return false;
+        return true;
     }
     return grid[pos.y][pos.x] == '#';
 }
@@ -83,12 +56,48 @@ void Map::consumePellet(const Position& pos) {
 }
 
 bool Map::IsLegalPosition(const Position& pos) const {
-    if (pos.y < 0 || pos.y >= height || pos.x < 0 || pos.x >= width) {
-        return false;
-    }
-    return true;
+    return pos.y >= 0 && pos.y < height && pos.x >= 0 && pos.x < width;
 }
 
 char Map::GetSymbol(const Position& pos) const {
+    if (!IsLegalPosition(pos)) {
+        return ' ';
+    }
     return grid[pos.y][pos.x];
+}
+
+// Funcție nouă: numără punctele folosind STL algorithms
+int Map::countPellets() const {
+    int count = 0;
+    for (const auto& row : grid) {
+        count += std::count(row.begin(), row.end(), '.');
+    }
+    return count;
+}
+
+// Funcție nouă: șterge toate punctele
+void Map::clearPellets() {
+    for (auto& row : grid) {
+        std::replace(row.begin(), row.end(), '.', ' ');
+    }
+}
+
+std::istream& operator>>(std::istream& in, Map& map) {
+    map.grid.clear();
+    std::string line;
+    while (std::getline(in, line)) {
+        if (line.empty()) break;
+        map.grid.push_back(line);
+    }
+    map.height = map.grid.size();
+    map.width = map.grid.empty() ? 0 : map.grid[0].size();
+    return in;
+}
+
+std::ostream& operator<<(std::ostream& out, const Map& map) {
+    out << "Harta (" << map.width << "x" << map.height << "):\n";
+    for (const auto& row : map.grid) {
+        out << row << "\n";
+    }
+    return out;
 }

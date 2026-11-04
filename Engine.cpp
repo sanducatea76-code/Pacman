@@ -1,57 +1,14 @@
 #include "Engine.hpp"
 #include "Renderer.hpp"
 #include "Listener.hpp"
+#include <algorithm>
+#include <iostream>
 
 Engine::Engine() : currentState(GameState::MENU) {
-    ghosts[0] = new BlinkyGhost(Position(9, 9));
-    ghosts[1] = new PinkyGhost(Position(9, 8));
-    ghosts[2] = new ClydeGhost(Position(10, 9));
-}
-
-Engine::Engine(const Engine& other)
-    : map(other.map),
-    pacman(other.pacman),
-    currentState(other.currentState) {
-    for (int i = 0; i < 3; ++i) {
-        if (other.ghosts[i]) {
-            ghosts[i] = new BlinkyGhost(other.ghosts[i]->getPosition());
-        }
-        else {
-            ghosts[i] = nullptr;
-        }
-    }
-}
-
-Engine& Engine::operator=(const Engine& other) {
-    if (this != &other) {
-        map = other.map;
-        pacman = other.pacman;
-        currentState = other.currentState;
-
-        for (int i = 0; i < 3; ++i) {
-            delete ghosts[i];
-        }
-
-        for (int i = 0; i < 3; ++i) {
-            if (other.ghosts[i]) {
-                ghosts[i] = new BlinkyGhost(other.ghosts[i]->getPosition());
-            }
-            else {
-                ghosts[i] = nullptr;
-            }
-        }
-    }
-    return *this;
-}
-
-bool Engine::operator==(const Engine& other) const {
-    return map == other.map &&
-        pacman == other.pacman &&
-        currentState == other.currentState;
-}
-
-bool Engine::operator!=(const Engine& other) const {
-    return !(*this == other);
+    // Folosim make_unique în loc de new
+    ghosts.push_back(std::make_unique<BlinkyGhost>(Position(9, 9)));
+    ghosts.push_back(std::make_unique<PinkyGhost>(Position(9, 8)));
+    ghosts.push_back(std::make_unique<ClydeGhost>(Position(10, 9)));
 }
 
 void Engine::init() {
@@ -63,7 +20,7 @@ void Engine::run() {
     Renderer renderer;
     Listener listener;
 
-    while (this->getState() == GameState::PLAYING) {
+    while (getState() == GameState::PLAYING) {
         Direction direction = listener.handleInput();
         setDirection(direction);
         update();
@@ -76,7 +33,38 @@ void Engine::setDirection(Direction dir) {
 }
 
 void Engine::update() {
-    // Logica de mișcare va fi adăugată aici
+    // Folosim STL algorithms pentru a itera prin ghost-uri
+    std::for_each(ghosts.begin(), ghosts.end(),
+        [this](const std::unique_ptr<Ghost>& ghost) {
+            ghost->updateNextMove(pacman.position, pacman.direction, map);
+        });
+
+    // Verificăm coliziuni folosind algoritmi STL
+    bool collision = std::any_of(ghosts.begin(), ghosts.end(),
+        [this](const std::unique_ptr<Ghost>& ghost) {
+            return ghost->getPosition() == pacman.position;
+        });
+
+    if (collision) {
+        currentState = GameState::GAME_OVER;
+        std::cout << "Game Over! Scor final: " << pacman.score << std::endl;
+    }
+
+    // Verificăm dacă au mai rămas puncte folosind count_if
+    int pelletsLeft = 0;
+    for (int y = 0; y < map.getHeight(); ++y) {
+        for (int x = 0; x < map.getWidth(); ++x) {
+            Position pos(x, y);
+            if (map.isPellet(pos)) {
+                pelletsLeft++;
+            }
+        }
+    }
+
+    if (pelletsLeft == 0) {
+        currentState = GameState::VICTORY;
+        std::cout << "Victorie! Scor final: " << pacman.score << std::endl;
+    }
 }
 
 GameState Engine::getState() const {

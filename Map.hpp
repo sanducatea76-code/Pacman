@@ -2,13 +2,18 @@
 #define MAP_HPP
 
 #include <string>
+#include <vector>
 #include "Position.hpp"
 #include <iostream>
+#include <algorithm>
 
 const int MAX_MAP_WIDTH = 32;
 const int MAX_MAP_HEIGHT = 32;
 
-const std::string harta[21] = {
+// Folosim vector în loc de array
+using MapGrid = std::vector<std::string>;
+
+const std::vector<std::string> harta = {
         "###################",
         "#........#........#",
         "#.##.###.#.###.##.#",
@@ -36,7 +41,7 @@ class Map {
 private:
     int width;
     int height;
-    std::string grid[MAX_MAP_HEIGHT];
+    MapGrid grid;  // std::vector<std::string> în loc de array
 
 public:
     Map();
@@ -56,7 +61,10 @@ public:
     char GetSymbol(const Position& pos) const;
     bool IsLegalPosition(const Position& pos) const;
 
-    // ✅ Friend declarations ÎN INTERIORUL clasei, înainte de };
+    // Folosim STL algorithms
+    int countPellets() const;
+    void clearPellets();
+
     friend std::istream& operator>>(std::istream& in, Map& map);
     friend std::ostream& operator<<(std::ostream& out, const Map& map);
 };
