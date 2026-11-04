@@ -2,36 +2,50 @@ cmake_minimum_required(VERSION 3.10)
 project(Pacman)
 
 set(CMAKE_CXX_COMPILER g++)
-set(CMAKE_CXX_STANDARD 17)  # C++17 pentru smart pointers mai bune
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# Adăugăm subdirectoarele pentru biblioteci
+add_subdirectory(libs/Position)
+add_subdirectory(libs/Pacman)
+add_subdirectory(libs/Ghost)
+add_subdirectory(libs/Map)
+
+# Directorul pentru biblioteci externe (header-only)
+include_directories(third_party)
+
+# Sursele aplicației principale
 set(SOURCES
     Main.cpp
     Engine.cpp
-    Map.cpp
-    Ghost.cpp
-    Listener.cpp
-    Pacman.cpp
-    Position.cpp
     Renderer.cpp
+    Listener.cpp
 )
 
 set(HEADERS
-    Direction.hpp
     Engine.hpp
-    Map.hpp
-    GameState.hpp
-    Ghost.hpp
-    Listener.hpp
-    Pacman.hpp
-    Position.hpp
     Renderer.hpp
+    Listener.hpp
     abstract_painter.hpp
+    GameState.hpp
+    Direction.hpp
 )
 
+# Creăm executabilul
 add_executable(pacman ${SOURCES} ${HEADERS})
 
-# Link pentru Windows API
-if(WIN32)
-    target_link_libraries(pacman)
-endif()
+# Link-uim bibliotecile statice
+target_link_libraries(pacman 
+    PositionLib
+    PacmanLib
+    GhostLib
+    MapLib
+)
+
+# Include directories pentru biblioteci
+target_include_directories(pacman PRIVATE
+    libs/Position
+    libs/Pacman
+    libs/Ghost
+    libs/Map
+)

@@ -12,12 +12,12 @@ class Engine {
 private:
     Map map;
     Pacman pacman;
-    std::vector<std::unique_ptr<Ghost>> ghosts;  // Smart pointers în loc de array de pointeri
+    std::vector<std::unique_ptr<Ghost>> ghosts;
     GameState currentState;
 
 public:
     Engine();
-    Engine(const Engine& other) = delete;  // Dezactivăm copierea pentru smart pointers
+    Engine(const Engine& other) = delete;
     Engine& operator=(const Engine& other) = delete;
 
     ~Engine() = default;
