@@ -6,13 +6,10 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Adăugăm subdirectoarele pentru biblioteci
-add_subdirectory(libs/Position)
-add_subdirectory(libs/Pacman)
-add_subdirectory(libs/Ghost)
-add_subdirectory(libs/Map)
-
-# Directorul pentru biblioteci externe (header-only)
-include_directories(third_party)
+add_subdirectory(Libs/Position)
+add_subdirectory(Libs/Pacman)
+add_subdirectory(Libs/Ghost)
+add_subdirectory(Libs/Map)
 
 # Sursele aplicației principale
 set(SOURCES
@@ -42,10 +39,11 @@ target_link_libraries(pacman
     MapLib
 )
 
-# Include directories pentru biblioteci
+# Include directories - IMPORTANT: adăugăm și directorul root pentru Direction.hpp și GameState.hpp
 target_include_directories(pacman PRIVATE
-    libs/Position
-    libs/Pacman
-    libs/Ghost
-    libs/Map
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    Libs/Position
+    Libs/Pacman
+    Libs/Ghost
+    Libs/Map
 )

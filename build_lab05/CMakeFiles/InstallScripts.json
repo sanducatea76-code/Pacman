@@ -1,0 +1,11 @@
+{
+	"InstallScripts" : 
+	[
+		"C:/Users/asus/cpp/Pacman/build_lab05/cmake_install.cmake",
+		"C:/Users/asus/cpp/Pacman/build_lab05/Libs/Position/cmake_install.cmake",
+		"C:/Users/asus/cpp/Pacman/build_lab05/Libs/Pacman/cmake_install.cmake",
+		"C:/Users/asus/cpp/Pacman/build_lab05/Libs/Ghost/cmake_install.cmake",
+		"C:/Users/asus/cpp/Pacman/build_lab05/Libs/Map/cmake_install.cmake"
+	],
+	"Parallel" : false
+}
