@@ -29,7 +29,15 @@ set(HEADERS
 )
 
 # Creăm executabilul
-add_executable(pacman ${SOURCES} ${HEADERS})
+add_executable(pacman WIN32 ${SOURCES} ${HEADERS})
+set_target_properties(pacman PROPERTIES
+    OUTPUT_NAME "Pacman"
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CMAKE_SOURCE_DIR}"
+    RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_SOURCE_DIR}"
+    RUNTIME_OUTPUT_DIRECTORY_RELWITHDEBINFO "${CMAKE_SOURCE_DIR}"
+    RUNTIME_OUTPUT_DIRECTORY_MINSIZEREL "${CMAKE_SOURCE_DIR}"
+)
 
 # Link-uim bibliotecile statice
 target_link_libraries(pacman 
@@ -37,6 +45,8 @@ target_link_libraries(pacman
     PacmanLib
     GhostLib
     MapLib
+    user32
+    gdi32
 )
 
 # Include directories - IMPORTANT: adăugăm și directorul root pentru Direction.hpp și GameState.hpp

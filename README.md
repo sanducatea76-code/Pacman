@@ -1,23 +1,20 @@
-# Pacman Console Game
+# Pacman Game
 
-A console-based implementation of the classic **Pacman** game written in C++ for Windows. Developed for **Laboratory Assignment 01 (Lab 01)**.
+A standalone Windows implementation of the classic **Pacman** game written in C++. The game opens in its own graphical window.
 
 ---
 
 ## 📖 Description
 
-This project recreates the core mechanics of the retro arcade game Pacman inside the Windows command console. Built using Object-Oriented Programming (OOP) principles, the game features continuous state updating, realtime keyboard input handling, optimized console rendering, and an automated enemy ghost powered by distance-tracking pursuit logic.
+The game uses the Win32 API to create its window and draw the maze, player, ghosts, score, and remaining pellets. The ghosts move automatically while the player navigates the maze and collects pellets.
 
 ---
 
 ## 🎮 Gameplay & Symbols
 
-The game takes place inside a grid-based maze:
+The game takes place inside a grid-based maze. Walls block movement, pellets increase the score, and three ghosts pursue Pacman.
 
-* **`C` (Pacman)**: The player character controlled via keyboard.
-* **`G` (Ghost)**: The enemy character that autonomously chases Pacman.
-* **`.` (Dots)**: Collectible items scattered across the maze.
-* **`#` (Walls)**: Impassable barriers that block movement.
+Collect all pellets to win. A collision with a ghost ends the game.
 
 ---
 
@@ -41,25 +38,29 @@ The game takes place inside a grid-based maze:
 | **S** | Move Down   |
 | **A** | Move Left   |
 | **D** | Move Right  |
+| **Arrow keys** | Move |
+| **R** | Restart the game |
+| **Esc** | Close the game |
 
 ---
 
 ## 💻 Tech Stack & Features
 
-* **Language**: C++ (MSVC / Windows API)
-* **Input Handling**: Non-blocking input detection using `_kbhit()` and `_getch()` from `<conio.h>`.
-* **Rendering**: Low-flicker screen rendering utilizing `SetConsoleCursorPosition`.
-* **AI Logic**: Euclidean distance tracking for target acquisition and wall collision detection.
+* **Language**: C++17
+* **Window and Rendering**: Win32 API and GDI
+* **Input Handling**: Window keyboard events
+* **Ghost AI**: Distance-based pursuit and random movement
 
-
-# Pacman Game in C++
-
-A console-based Pacman game implemented in C++ using an object-oriented approach.
 
 ## Build and Run
 
-To build the project using the Makefile from the command line:
-\`\`\`bash
-make clean
-make
-\`\`\`
+Build from the project directory in PowerShell:
+
+```powershell
+cmake -S . -B build
+cmake --build build
+```
+
+The build places `Pacman.exe` in the project directory. Double-click it to open
+the game window, or run `.\Pacman.exe` in PowerShell; the game opens separately
+from the terminal.

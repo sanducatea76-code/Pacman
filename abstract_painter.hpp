@@ -1,8 +1,12 @@
 #pragma once
-#include "Position.hpp"
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+
+class Engine;
 
 struct AbstractPainter {
-    virtual void DrawImage(Position topLeft, Position bottomRight, char** image) = 0;
-    virtual void WriteText(Position position, char* text) = 0;
+    virtual void render(const Engine& engine, HDC deviceContext, const RECT& clientArea) const = 0;
     virtual ~AbstractPainter() = default;
 };

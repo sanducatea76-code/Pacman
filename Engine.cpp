@@ -1,30 +1,21 @@
 #include "Engine.hpp"
-#include "Renderer.hpp"
-#include "Listener.hpp"
 #include <algorithm>
-#include <iostream>
 
-Engine::Engine() : currentState(GameState::MENU) {
-    ghosts.push_back(std::make_unique<BlinkyGhost>(Position(9, 9)));
-    ghosts.push_back(std::make_unique<PinkyGhost>(Position(9, 8)));
-    ghosts.push_back(std::make_unique<ClydeGhost>(Position(10, 9)));
-}
+Engine::Engine() : currentState(GameState::MENU) {}
 
 void Engine::init() {
     map.loadDefaultMap();
-    currentState = GameState::PLAYING;
-}
+    pacman = Pacman{};
+    ghosts.clear();
+    ghosts.push_back(std::make_unique<BlinkyGhost>(Position(9, 9)));
+    ghosts.push_back(std::make_unique<PinkyGhost>(Position(9, 8)));
+    ghosts.push_back(std::make_unique<ClydeGhost>(Position(10, 9)));
 
-void Engine::run() {
-    Renderer renderer;
-    Listener listener;
-
-    while (getState() == GameState::PLAYING) {
-        Direction direction = listener.handleInput();
-        setDirection(direction);
-        update();
-        renderer.render(*this);
+    if (map.isPellet(pacman.position)) {
+        map.consumePellet(pacman.position);
+        pacman.score += 10;
     }
+    currentState = GameState::PLAYING;
 }
 
 void Engine::setDirection(Direction dir) {
@@ -32,6 +23,24 @@ void Engine::setDirection(Direction dir) {
 }
 
 void Engine::update() {
+    Position nextPosition = pacman.position;
+    switch (pacman.direction) {
+    case Direction::UP: --nextPosition.y; break;
+    case Direction::DOWN: ++nextPosition.y; break;
+    case Direction::LEFT: --nextPosition.x; break;
+    case Direction::RIGHT: ++nextPosition.x; break;
+    case Direction::NONE: break;
+    }
+
+    if (!map.isWall(nextPosition)) {
+        pacman.position = nextPosition;
+    }
+
+    if (map.isPellet(pacman.position)) {
+        map.consumePellet(pacman.position);
+        pacman.score += 10;
+    }
+
     std::for_each(ghosts.begin(), ghosts.end(),
         [this](const std::unique_ptr<Ghost>& ghost) {
             ghost->updateNextMove(pacman.position, pacman.direction, map);
@@ -44,13 +53,12 @@ void Engine::update() {
 
     if (collision) {
         currentState = GameState::GAME_OVER;
-        std::cout << "Game Over! Scor final: " << pacman.score << std::endl;
+        return;
     }
 
     int pelletsLeft = map.countPellets();
     if (pelletsLeft == 0) {
         currentState = GameState::VICTORY;
-        std::cout << "Victorie! Scor final: " << pacman.score << std::endl;
     }
 }
 

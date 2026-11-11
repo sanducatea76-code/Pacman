@@ -1,15 +1,12 @@
 #include "Listener.hpp"
-#include <conio.h>
+#include <windows.h>
 
-Direction Listener::handleInput() const {
-    if (_kbhit()) {
-        char key = _getch();
-        switch (key) {
-        case 'w': case 'W': return Direction::UP;
-        case 's': case 'S': return Direction::DOWN;
-        case 'a': case 'A': return Direction::LEFT;
-        case 'd': case 'D': return Direction::RIGHT;
-        }
+Direction Listener::handleKey(int key) const {
+    switch (key) {
+    case 'w': case 'W': case VK_UP: return Direction::UP;
+    case 's': case 'S': case VK_DOWN: return Direction::DOWN;
+    case 'a': case 'A': case VK_LEFT: return Direction::LEFT;
+    case 'd': case 'D': case VK_RIGHT: return Direction::RIGHT;
     }
     return Direction::NONE;
 }

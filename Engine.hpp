@@ -24,8 +24,6 @@ public:
 
     void init();
     void update();
-    void render();
-    void run();
 
     void setDirection(Direction dir);
     GameState getState() const;
