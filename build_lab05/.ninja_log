@@ -1,0 +1,14 @@
+# ninja log v7
+33	105	8155321271265494	CMakeFiles/pacman.dir/Listener.cpp.obj	f838d4fa4bcd8440
+3	271	8155321270974487	Libs/Position/CMakeFiles/PositionLib.dir/Position.cpp.obj	3295b16835c75afb
+12	287	8155321271065844	Libs/Pacman/CMakeFiles/PacmanLib.dir/Pacman.cpp.obj	7e31d9f2bfd6ee39
+272	384	8155321273672548	Libs/Position/libPositionLib.a	a2d9f701786beb6e
+21	441	8155321271160944	CMakeFiles/pacman.dir/Main.cpp.obj	b7e49ff9f409f6a1
+8	460	8155321271022052	Libs/Map/CMakeFiles/MapLib.dir/Map.cpp.obj	498f307b9dc5a564
+384	474	8155321274739184	Libs/Pacman/libPacmanLib.a	3b7d286117e1ccd6
+460	550	8155321275538876	Libs/Map/libMapLib.a	6bf09f408de1c4f9
+28	983	8155321271203581	CMakeFiles/pacman.dir/Renderer.cpp.obj	26b740a169d15d06
+24	1065	8155321271177977	CMakeFiles/pacman.dir/Engine.cpp.obj	da87409d89af067a
+14	496	8155323261308973	Libs/Ghost/CMakeFiles/GhostLib.dir/Ghost.cpp.obj	12af2d13af54b128
+497	584	8155323266143098	Libs/Ghost/libGhostLib.a	710db53ec846aada
+584	693	8155323267008451	pacman.exe	e9aad71ca3b3b1a1

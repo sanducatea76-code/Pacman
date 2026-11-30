@@ -1,65 +1,59 @@
-# Pacman Console Game
+# Pacman
 
-A console-based implementation of the classic **Pacman** game written in C++ for Windows. Developed for **Laboratory Assignment 01 (Lab 01)**.
+Proiectul este o implementare C++ a jocului Pacman, rulată într-o fereastră
+grafică Windows. Jucătorul colectează punctele din labirint și evită trei
+fantome cu strategii de mișcare diferite.
 
----
+## Reguli și comenzi
 
-## 📖 Description
+- Deplasează Pacman cu **W/A/S/D** sau cu tastele săgeată.
+- Colectează toate punctele pentru a câștiga.
+- O coliziune cu o fantomă încheie jocul.
+- Apasă **R** pentru a reîncepe și **Esc** pentru a închide fereastra.
 
-This project recreates the core mechanics of the retro arcade game Pacman inside the Windows command console. Built using Object-Oriented Programming (OOP) principles, the game features continuous state updating, realtime keyboard input handling, optimized console rendering, and an automated enemy ghost powered by distance-tracking pursuit logic.
+## Dependențe
 
----
+- Windows 10 sau mai nou; interfața grafică folosește Win32 și GDI, incluse în
+  Windows.
+- CMake 3.10 sau mai nou.
+- Compilator C++17 compatibil cu MinGW-w64/MSYS2 UCRT64 sau cu MSVC.
+- Nu sunt necesare biblioteci externe pentru aplicație sau teste.
+- Doxygen este opțional și se folosește numai pentru generarea documentației
+  HTML din comentariile sursă.
 
-## 🎮 Gameplay & Symbols
+## Construire și rulare
 
-The game takes place inside a grid-based maze:
+Din PowerShell, în directorul proiectului:
 
-* **`C` (Pacman)**: The player character controlled via keyboard.
-* **`G` (Ghost)**: The enemy character that autonomously chases Pacman.
-* **`.` (Dots)**: Collectible items scattered across the maze.
-* **`#` (Walls)**: Impassable barriers that block movement.
+```powershell
+cmake -S . -B build
+cmake --build build
+.\Pacman.exe
+```
 
----
+Executabilul `Pacman.exe` este plasat în directorul proiectului și pornește
+jocul într-o fereastră separată.
 
-## 🏆 Game Rules & Conditions
+## Teste
 
-### 🟢 Win Condition (Victory)
-* You win the game by navigating through the maze and collecting **all** remaining dots (`.`).
-* Once the final dot is eaten, the game state updates to `VICTORY` and displays the final score.
+Testele pentru clasele de date (`Position`, `Pacman`, `Map` și clasele `Ghost`)
+se construiesc împreună cu proiectul și se execută prin CTest:
 
-### 🔴 Lose Condition (Game Over)
-* You lose the game if the Ghost (`G`) touches Pacman (`C`).
-* Upon collision, the game state updates to `GAME_OVER` and stops the execution loop.
+```powershell
+ctest --test-dir build --output-on-failure
+```
 
----
+Pentru a construi fără ținta de teste, configurează cu
+`-DBUILD_TESTING=OFF`.
 
-## 🕹️ Controls
+## Documentație API
 
-| Key   | Action      |
-| :---: | :---------- |
-| **W** | Move Up     |
-| **S** | Move Down   |
-| **A** | Move Left   |
-| **D** | Move Right  |
+Antetele publice sunt documentate cu comentarii Doxygen. Dacă Doxygen este
+instalat, generează documentația HTML astfel:
 
----
+```powershell
+doxygen Doxyfile
+```
 
-## 💻 Tech Stack & Features
-
-* **Language**: C++ (MSVC / Windows API)
-* **Input Handling**: Non-blocking input detection using `_kbhit()` and `_getch()` from `<conio.h>`.
-* **Rendering**: Low-flicker screen rendering utilizing `SetConsoleCursorPosition`.
-* **AI Logic**: Euclidean distance tracking for target acquisition and wall collision detection.
-
-
-# Pacman Game in C++
-
-A console-based Pacman game implemented in C++ using an object-oriented approach.
-
-## Build and Run
-
-To build the project using the Makefile from the command line:
-\`\`\`bash
-make clean
-make
-\`\`\`
+Documentația generată apare în `docs/index.html`. Folderul `docs/` este și
+sursa configurată pentru GitHub Pages pe ramura `lab06`.

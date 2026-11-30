@@ -1,0 +1,15 @@
+C:/Users/asus/cpp/Pacman/build_lab05/CMakeFiles/pacman.dir
+C:/Users/asus/cpp/Pacman/build_lab05/CMakeFiles/edit_cache.dir
+C:/Users/asus/cpp/Pacman/build_lab05/CMakeFiles/rebuild_cache.dir
+C:/Users/asus/cpp/Pacman/build_lab05/Libs/Position/CMakeFiles/PositionLib.dir
+C:/Users/asus/cpp/Pacman/build_lab05/Libs/Position/CMakeFiles/edit_cache.dir
+C:/Users/asus/cpp/Pacman/build_lab05/Libs/Position/CMakeFiles/rebuild_cache.dir
+C:/Users/asus/cpp/Pacman/build_lab05/Libs/Pacman/CMakeFiles/PacmanLib.dir
+C:/Users/asus/cpp/Pacman/build_lab05/Libs/Pacman/CMakeFiles/edit_cache.dir
+C:/Users/asus/cpp/Pacman/build_lab05/Libs/Pacman/CMakeFiles/rebuild_cache.dir
+C:/Users/asus/cpp/Pacman/build_lab05/Libs/Ghost/CMakeFiles/GhostLib.dir
+C:/Users/asus/cpp/Pacman/build_lab05/Libs/Ghost/CMakeFiles/edit_cache.dir
+C:/Users/asus/cpp/Pacman/build_lab05/Libs/Ghost/CMakeFiles/rebuild_cache.dir
+C:/Users/asus/cpp/Pacman/build_lab05/Libs/Map/CMakeFiles/MapLib.dir
+C:/Users/asus/cpp/Pacman/build_lab05/Libs/Map/CMakeFiles/edit_cache.dir
+C:/Users/asus/cpp/Pacman/build_lab05/Libs/Map/CMakeFiles/rebuild_cache.dir

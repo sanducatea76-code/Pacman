@@ -1,21 +1,20 @@
 #include "Engine.hpp"
+#include <algorithm>
 
-Engine::Engine() : currentState(GameState::MENU), remainingDots(0), frameCounter(0) {}
+Engine::Engine() : currentState(GameState::MENU) {}
 
 void Engine::init() {
-    map = {
-        "####################",
-        "#C........#........#",
-        "#.##.###.###.###..##",
-        "#..................#",
-        "#.##.#.#####.#.##..#",
-        "#....#...#...#.....#",
-        "####.###.#.###.#####",
-        "#..................#",
-        "#G.......#.........#",
-        "####################"
-    };
-    countTotalDots();
+    map.loadDefaultMap();
+    pacman = Pacman{};
+    ghosts.clear();
+    ghosts.push_back(std::make_unique<BlinkyGhost>(Position(9, 9)));
+    ghosts.push_back(std::make_unique<PinkyGhost>(Position(9, 8)));
+    ghosts.push_back(std::make_unique<ClydeGhost>(Position(10, 9)));
+
+    if (map.isPellet(pacman.position)) {
+        map.consumePellet(pacman.position);
+        pacman.score += 10;
+    }
     currentState = GameState::PLAYING;
 }
 
@@ -24,24 +23,45 @@ void Engine::setDirection(Direction dir) {
 }
 
 void Engine::update() {
-    // Aici vei adăuga logica de mișcare a lui Pacman și a Ghost-urilor
-    frameCounter++;
-}
+    Position nextPosition = pacman.position;
+    switch (pacman.direction) {
+    case Direction::UP: --nextPosition.y; break;
+    case Direction::DOWN: ++nextPosition.y; break;
+    case Direction::LEFT: --nextPosition.x; break;
+    case Direction::RIGHT: ++nextPosition.x; break;
+    case Direction::NONE: break;
+    }
 
-GameState Engine::getState() const { return currentState; }
-const Pacman& Engine::getPacman() const { return pacman; }
-const std::vector<Ghost>& Engine::getGhosts() const { return ghosts; }
-const std::vector<std::string>& Engine::getMap() const { return map; }
+    if (!map.isWall(nextPosition)) {
+        pacman.position = nextPosition;
+    }
 
-void Engine::countTotalDots() {
-    remainingDots = 0;
-    for (const auto& row : map) {
-        for (char c : row) {
-            if (c == '.') remainingDots++;
-        }
+    if (map.isPellet(pacman.position)) {
+        map.consumePellet(pacman.position);
+        pacman.score += 10;
+    }
+
+    std::for_each(ghosts.begin(), ghosts.end(),
+        [this](const std::unique_ptr<Ghost>& ghost) {
+            ghost->updateNextMove(pacman.position, pacman.direction, map);
+        });
+
+    bool collision = std::any_of(ghosts.begin(), ghosts.end(),
+        [this](const std::unique_ptr<Ghost>& ghost) {
+            return ghost->getPosition() == pacman.position;
+        });
+
+    if (collision) {
+        currentState = GameState::GAME_OVER;
+        return;
+    }
+
+    int pelletsLeft = map.countPellets();
+    if (pelletsLeft == 0) {
+        currentState = GameState::VICTORY;
     }
 }
 
-void Engine::updateGhostPosition(Ghost& ghost) {
-    // Logică AI pentru fantomă
+GameState Engine::getState() const {
+    return currentState;
 }
