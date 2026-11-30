@@ -55,4 +55,5 @@ instalat, generează documentația HTML astfel:
 doxygen Doxyfile
 ```
 
-Documentația generată apare în `docs/api/html`.
+Documentația generată apare în `docs/index.html`. Folderul `docs/` este și
+sursa configurată pentru GitHub Pages pe ramura `lab06`.
