@@ -1,0 +1,14 @@
+PROJECT_NAME           = "Pacman"
+PROJECT_NUMBER         = "Lab 06"
+PROJECT_BRIEF          = "Windows graphical Pacman game"
+OUTPUT_DIRECTORY       = docs/api
+INPUT                  = .
+FILE_PATTERNS          = *.hpp *.h
+RECURSIVE              = YES
+EXCLUDE                = build build_lab04 build_lab05 out .git docs
+EXTRACT_ALL            = YES
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+WARN_IF_UNDOCUMENTED   = YES
+WARN_NO_PARAMDOC       = YES
+QUIET                  = YES

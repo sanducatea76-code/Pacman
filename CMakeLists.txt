@@ -5,6 +5,8 @@ set(CMAKE_CXX_COMPILER g++)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+include(CTest)
+
 # Adăugăm subdirectoarele pentru biblioteci
 add_subdirectory(Libs/Position)
 add_subdirectory(Libs/Pacman)
@@ -57,3 +59,7 @@ target_include_directories(pacman PRIVATE
     Libs/Ghost
     Libs/Map
 )
+
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()

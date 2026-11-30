@@ -12,6 +12,7 @@ build_lab05/
 .vscode/
 .idea/
 out/
+docs/api/
 
 # Fișiere editor
 *.swp
